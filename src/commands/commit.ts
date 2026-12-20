@@ -87,8 +87,10 @@ export async function buildCommit(
     }
   }
 
-  // Ensure SDK has an RPC configured for the gwFetchRows fallback path.
-  await setupReadOnly();
+  // Local pending commits and an empty HEAD need no RPC.
+  if (repo.listPending(cwd).length === 0 && repo.readHead(cwd) !== null) {
+    await setupReadOnly();
+  }
   const sp = ui.spinner("fetching base tree from chain...").start();
   let baseTree: Tree;
   try {
